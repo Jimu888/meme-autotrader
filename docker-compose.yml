@@ -1,0 +1,10 @@
+# docker compose up -d   然后打开 http://localhost:8787
+# 你的设置、密钥（.env）和加密钱包都保存在 ./data 里，只在本机。
+services:
+  meme-autotrader:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"   # 只允许本机访问
+    volumes:
+      - ./data:/app/data

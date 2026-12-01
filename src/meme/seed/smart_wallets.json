@@ -1,0 +1,57 @@
+{
+ "_说明": "聪明钱钱包示例清单：从公开链上数据回测筛出（新币发射约 3 分钟内买入、之后翻倍或毕业的比例明显高于平均）。只是参考，会过时，建议自己维护。权重 1.0。",
+ "win_def": "peak>=2x or graduated (from backtest)",
+ "early_def": "first buy within 400 blocks (~3min) of mint",
+ "tokens_replayed": 1263,
+ "smart": [
+  {
+   "address": "0x3e1ea4b8f7398aaa80e187570a8bf7cc3166de15",
+   "tokens": 8,
+   "early_buy_rate": 0.62,
+   "win_rate": 0.625,
+   "early_win_rate": 0.6
+  },
+  {
+   "address": "0x15ed32499d2355482c42e1ff7880d9baefc88280",
+   "tokens": 5,
+   "early_buy_rate": 1.0,
+   "win_rate": 0.6,
+   "early_win_rate": 0.6
+  },
+  {
+   "address": "0x5bfc9e3cb4be0b2bc2b1f30008b6b2dfe05b73b8",
+   "tokens": 8,
+   "early_buy_rate": 0.38,
+   "win_rate": 0.375,
+   "early_win_rate": 0.667
+  },
+  {
+   "address": "0x305aabee679fd43a46705602aa4d9e9a9d07ddd1",
+   "tokens": 3,
+   "early_buy_rate": 1.0,
+   "win_rate": 0.667,
+   "early_win_rate": 0.667
+  },
+  {
+   "address": "0xc3a08e158ae5d5172b1c602cdc43f8daff4f762f",
+   "tokens": 4,
+   "early_buy_rate": 1.0,
+   "win_rate": 0.5,
+   "early_win_rate": 0.5
+  },
+  {
+   "address": "0x3762ea59ec8df7bffab993bbfe9445e451509435",
+   "tokens": 4,
+   "early_buy_rate": 1.0,
+   "win_rate": 0.5,
+   "early_win_rate": 0.5
+  },
+  {
+   "address": "0xfdaf02910e8c498c9facd04fb45b632564d10ecd",
+   "tokens": 8,
+   "early_buy_rate": 0.75,
+   "win_rate": 0.25,
+   "early_win_rate": 0.333
+  }
+ ]
+}

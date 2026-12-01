@@ -1,0 +1,129 @@
+{
+ "wallet": "main",
+ "alert_levels": [
+  50,
+  60,
+  70,
+  80,
+  90
+ ],
+ "auto_trade": {
+  "enabled": true,
+  "buy_levels": [
+   {
+    "level": 50,
+    "usdt": 2
+   },
+   {
+    "level": 80,
+    "usdt": 2
+   }
+  ],
+  "only_highest_crossed_level": true,
+  "max_progress": 99,
+  "gas_reserve_bnb": 0.01,
+  "buy_slippage_pct": 30,
+  "allowed_quotes": "all",
+  "skip_tokens": []
+ },
+ "take_profit": {
+  "enabled": true,
+  "sell_slippage_pct": 15,
+  "check_every_sec": 15,
+  "mode": "tiered",
+  "tiers": {
+   "50": [
+    {
+     "multiple": 2,
+     "sell_pct": 20
+    },
+    {
+     "multiple": 3,
+     "sell_pct": 50
+    },
+    {
+     "multiple": 5,
+     "sell_pct": 50
+    }
+   ],
+   "80": [
+    {
+     "multiple": 2,
+     "sell_pct": 50
+    },
+    {
+     "multiple": 5,
+     "sell_pct": 60
+    }
+   ]
+  },
+  "early_grad_window_min": 5,
+  "early_grad_sell_slippage_pct": 30,
+  "retry_on_fail": true,
+  "retry_delay_sec": 2
+ },
+ "api_poll_sec": 60,
+ "backfill_sec": 10,
+ "platforms": [
+  "gang",
+  "four",
+  "flap"
+ ],
+ "fallback": {
+  "enabled": true,
+  "pancake_usdt": 2,
+  "inner_retries": 2,
+  "slippage_pct": 15,
+  "take_profit": false,
+  "on_graduation": true,
+  "max_after_grad_sec": 600
+ },
+ "max_token_age_hours": 12,
+ "time_stop": {
+  "enabled": true,
+  "hours": 12,
+  "sell_slippage_pct": 15,
+  "convert_quote_to_bnb": true
+ },
+ "gang_buffer": {
+  "enabled": false,
+  "pad": "0x1B8F3f69DFa0a7F63d308C7EB0Fd38D8b099966E",
+  "usdt": 0,
+  "replenish_with_bnb": false
+ },
+ "grad_stop": {
+  "enabled": true,
+  "sell_slippage_pct": 15,
+  "steps": [
+   {
+    "id": "30m",
+    "after_min": 30,
+    "sell_pct": 50,
+    "label": "毕业30分钟没触发止盈，卖当前持仓50%"
+   },
+   {
+    "id": "24h",
+    "after_min": 1440,
+    "sell_pct": 90,
+    "label": "毕业24小时没触发止盈，卖剩余90%"
+   }
+  ]
+ },
+ "v3_trial": {
+  "enabled": true,
+  "buy_usdt": 2,
+  "fallback_usdt": 2,
+  "sell_gas": 800000,
+  "buy_usdt_by_level": {
+   "50": 2,
+   "80": 2
+  }
+ },
+ "curve_drawdown_stop": {
+  "enabled": true,
+  "peak_min": 80,
+  "exit_at": 40,
+  "sell_slippage_pct": 15
+ },
+ "_说明": "GANG / four.meme / Flap 内盘进度监控：进度到 50%/80% 各买一次（金额是 U），毕业后分档止盈、时间止损、回撤止损。金额会被看板里的“GANG 单笔上限”再压一次。"
+}

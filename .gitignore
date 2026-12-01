@@ -1,0 +1,18 @@
+# secrets & personal data — never commit
+.env
+.env.*
+!.env.example
+data/
+*.enc.json
+wallet*.json
+keystore*
+*.key
+*.pem
+# runtime
+logs/
+*.log
+*.jsonl
+*.pid
+node_modules/
+.DS_Store
+*.zip

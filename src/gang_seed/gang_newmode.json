@@ -1,0 +1,20 @@
+{
+ "autoBuy": false,
+ "mode": "premint",
+ "buyBNB": 0.003,
+ "maxShares": 2,
+ "launchBuyBNB": 0.003,
+ "maxRaiseBNB": 20,
+ "minRaiseBNB": 3,
+ "maxSellTaxBps": 200,
+ "maxBuyTaxBps": 100,
+ "maxDevCutBps": 1000,
+ "maxMintFeeBps": 100,
+ "maxExitFeeBps": 100,
+ "requireAgentGate": true,
+ "maxBuysPerDay": 3,
+ "reserveBNB": 0.01,
+ "maxPerDay": 3,
+ "sellSlippage": 5,
+ "_说明": "GANG 持续打新（fly 发射台）：新币创建时提醒；autoBuy=true 且看板允许 GANG 自动交易时才会开盘前小额打新（mode=premint）或开盘后买（mode=launch）。"
+}
