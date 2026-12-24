@@ -5,6 +5,7 @@
 这套系统 7×24 小时盯着 BNB Chain 上的 Meme 市场，覆盖 Flap、four.meme、GANG 等主流发射平台和 PancakeSwap。
 
 - **消息先手**：行业大佬在 X 上一发帖，系统几秒内就能找到对应的新币，自动买入。
+- **先手 V2**：三路雷达找新币和慢热币，五维打分，60 分以上提醒；X 复评通过且最终 ≥70 分才小额买入，自动止盈止损。
 - **热门币捕捉**：新币上线就开始跟踪，由 AI 从中挑出真正的热门龙头，避开仿盘和假盘。
 - **聪明钱参考**：跟踪 KOL 和聪明钱钱包在买什么，作为加分依据。
 - **自动风控与止盈**：按评分决定买多少，每天有额度上限，持仓会自动止盈、自动防砸盘。
@@ -23,7 +24,8 @@
 7. [从模拟盘切换到真实交易](#从模拟盘切换到真实交易)
 8. [让它一直运行](#让它一直运行)
 9. [常见问题](#常见问题)
-10. [English (short)](#english-short)
+10. [先手 V2](#先手-v2当前主策略默认开启默认模拟盘)
+11. [English (short)](#english-short)
 
 ---
 
@@ -35,6 +37,7 @@
 | 消息先手 | 接收 CZ、何一、马斯克、币安等账号的新帖，帖子里的词/梗和新币名字匹配，打分后买入 | TwittrAPI（账号监控） |
 | 热门币捕捉 | 几分钟内冲满内盘的币进入复评：AI 判断是不是真龙头；“自然龙头通道”由程序核验真实买家 ≥150、最大买家 ≤10%、同名币里市值最高等条件 | OpenAI（可选） |
 | 聪明钱参考 | KOL / 聪明钱钱包在新币早期买入时加分，卖出时扣分（自带一份示例清单，可自己改） | 无 |
+| 先手 V2 | 三路雷达找币，硬过滤 + 五维打分 + 共振加分，60 分以上提醒，X 复评通过且 ≥70 分才买；自动止盈止损；每日复盘 | 无（GMGN 可选） |
 | GANG 监控（可选） | GANG 内盘进度买入与分档止盈、公平发射打新、持续打新提醒、新发射模式提醒；默认关闭，打开后也默认只模拟/只提醒 | 无 |
 | 风控与止盈 | 按分数分档买入、每日额度上限、高税/刷量/机器人/筹码集中度检查、翻倍后收回本金、早期钱包撤出或内盘回落时卖出、毕业后止损、时间止损 | 无 |
 | 看板 | 新手引导、运行状态、持仓、买卖记录、AI 复评结果、紧急停止、日志 | 无 |
@@ -129,6 +132,55 @@ cd meme-autotrader
 
 聪明钱权重 1.0，KOL 权重 0.3；它们在新币发射后约 3 分钟内买入会加分（最多 +15），卖出过半会扣分。它只影响加仓和复评，不会单独触发买入。
 
+## 先手 V2（当前主策略，默认开启、默认模拟盘）
+
+先手 V2 是一套“小仓位、抓极早期”的 Meme 筛选策略：宁可多亏几次小的，也要在市值还很低的时候找到少数能涨很多倍的币。
+
+**三条找币路线**
+- 发射台速通：新币上线后第 3、10、30 分钟各检查一次（Flap、four.meme、OpenFour）。
+- 慢热二波：扫描上线 1 小时到 7 天、还活着的池子。
+- GMGN 热门榜（可选，需要你自己的 GMGN API）：定期读取 BSC 热门榜。**热门榜上发行超过 24 小时（或发行时间查不到）的币只提醒，不自动买。**
+
+**先过滤，再打分**
+- 硬过滤：流动性、成交量、成交笔数太低，流动性与市值比例异常，貔貅盘/不能卖/黑名单，买卖税过高（>10%），前 10 持仓过于集中等，直接淘汰。
+- 五维打分（满分 100）：真实资金动量、筹码与合约健康度、叙事、社媒、聪明钱。GMGN 数据可用时会补充健康度（持币人数、锁池、头像是否被反复使用、老鼠仓、捆绑买入等）。
+- **共振加分**：BSC 上 15 分钟内有 15 个不同的聪明钱/KOL 钱包买入同一个币，+3 分。共振只加分，不会单独触发买入；原本不到 70 分的币不会因为共振达到 70 分，不到 85 分的不会被抬到 85 分；共振在最后一次达到条件后 60 分钟内有效。
+- **同名龙头拦截**：如果已经有一个同名币市值超过 100 万美元，这个同名仿盘直接淘汰，不提醒也不买。
+
+**分数怎么用**
+| 分数 | 处理 |
+|---|---|
+| < 60 | 跳过 |
+| 60–69 | 提醒，进入 X 复评队列（高潜观察），不买 |
+| 70–84 | X 复评通过后买入：默认 0.01 BNB |
+| ≥ 85 | X 复评通过后买入：默认 0.02 BNB |
+
+**X 复评（买入前必须做）**：监控程序只负责打分和提醒，**不会自己下单**。每个 60 分以上的币会进入 `data/meme/v2_review_queue.jsonl`。你（或你的 AI 助手）要去看这个币在 X 上的讨论是不是真人社区（而不是投票机器人刷出来的）、它是不是同名币里的龙头，然后记录复评结果：
+
+```bash
+node src/meme/v2_review.mjs list                              # 看待复评的币
+node src/meme/v2_review.mjs pass 0x合约地址 76 "X 上真实讨论多，是同名龙头"   # 复评通过，并给出最终分数
+node src/meme/v2_review.mjs fail 0x合约地址 "X 上几乎全是机器人"          # 复评不通过
+node src/meme/v2_review.mjs buy  0x合约地址                    # 复评通过且最终 ≥70 分才会买
+```
+
+买入程序会再次检查：复评是否通过、分数是否 ≥70、热门榜币是否超过 24 小时、是否买过、当天买入次数上限（默认 4 次）、钱包余额是否够（买入金额 + gas 保留）、紧急停止开关。模拟盘下只记录一笔模拟买入，不签名、不发送交易。
+
+**止盈止损**：看板会自动运行“先手 V2 止盈止损”程序，每 18 秒检查一次持仓（连续 2 次满足才执行）：
+- 涨到买入成本的 2 倍：卖出一部分，收回一半本金，剩下的继续拿着博更大涨幅。
+- 跌到买入成本的 0.3 倍：全部卖出止损。
+
+**每日复盘**：
+```bash
+node src/meme/v2_daily_review.mjs --days 1     # 最近 1 天
+node src/meme/v2_daily_review.mjs --days 7     # 最近 7 天
+```
+会统计提醒过的币现在怎么样（多少已经归零、多少涨过 100 万）、拦截原因、复评结果，以及持仓按各自买入成本计算的盈亏（模拟盘和实盘分开算）。
+
+**GMGN（可选）**：安装 `npm i -g gmgn-cli`，按 gmgn-cli 的说明配置你自己的 GMGN API Key。没有 GMGN 时，V2 仍会用 DexScreener / GeckoTerminal 的数据打分，只是少了 GMGN 健康度和共振加分。
+
+**调整参数**：编辑 `data/meme/v2_config.json`（分数线、过滤条件、金额、每天次数、止盈止损倍数）。改完后在看板重启“先手 V2 监控”。真实交易还需要把里面的 `V2_AUTO_BUY` 改成 `true`，并且看板处于真实交易模式。
+
 ## GANG 监控（可选，默认关闭）
 
 在“新手引导第 5 步”或“设置 → 策略与额度”里勾选。每个都是独立程序，由看板自动启动和重启：
@@ -184,6 +236,8 @@ cd meme-autotrader
 dashboard/        看板网页 + 进程管家（server.mjs）
 src/core/         设置、路径、.env、钱包适配（模拟盘 / 本地加密 / 币安 baw）
 src/meme/         新币扫描 detect、评分买卖 live、AI 复评 fastgrad、X 帖子入库、聪明钱 kol_watch 等
+                  先手 V2：v2_monitor（监控打分）、v2_engine（过滤与打分）、resonance（共振）、gmgn_enrich（GMGN 只读数据）、
+                  v2_review（X 复评记录）、v2_autobuy（买入）、v2_tp_watch（止盈止损）、v2_daily_review（每日复盘）
 src/x/            TwittrAPI 帖子接收（Pull API）
 src/ft.mjs        各平台买卖路由（four.meme / GANG / Flap / PancakeSwap）
 src/watch_gang.mjs、gang_fair.mjs、gang_newmode.mjs、gang_newpad.mjs   GANG 监控；platforms/ 为各发射台插件
@@ -198,7 +252,7 @@ data/             你的数据（自动创建，不提交）
 
 24/7 BNB Chain meme-coin automation covering Flap, four.meme, GANG and PancakeSwap:
 X-post sniping (TwittrAPI account monitoring → keyword/meme matching → scored buys), AI review of fast-graduating tokens
-(OpenAI, optional; plus a program-verified "organic leader" path), smart-money/KOL bonus (sample list included), optional GANG watchers
+(OpenAI, optional; plus a program-verified "organic leader" path), smart-money/KOL bonus (sample list included), 先手 V2 (three-channel radar, hard filters, five-dimension score, resonance bonus, same-name leader rejection, X review before any buy, 24h age limit for GMGN trending tokens, take-profit / stop-loss, daily review; paper by default), optional GANG watchers
 (curve-progress buys, fair-mint sniping, fly-pad alerts, new-mode alerts; off by default and simulation/alert-only unless you enable real trading AND GANG auto-trade), and automatic risk control
 (score-tiered sizing, daily caps, tax/bot/concentration gates, take-profit, early-wallet-exit / curve-drop exits, post-graduation and time stops).
 

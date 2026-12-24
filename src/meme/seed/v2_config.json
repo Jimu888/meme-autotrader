@@ -1,0 +1,126 @@
+{
+  "version": "v2.0",
+  "mode": "paper",
+  "V2_AUTO_BUY": false,
+  "thresholds": {
+    "alertScore": 60,
+    "paperBuyScore": 70,
+    "strongBuyScore": 80
+  },
+  "hardFilter": {
+    "minLiquidityUsd": 15000,
+    "secondWaveMinLiquidityUsd": 20000,
+    "maxLiqToMcapRatio": 0.85,
+    "maxMcapToLiqRatio": 45,
+    "dexDirectMaxMcapToLiq": 18,
+    "dexDirectMinTxns24h": 80,
+    "dexDirectMaxVolToLiq1h": 25,
+    "minVolume24hUsd": 8000,
+    "minTxns24h": 25,
+    "maxValidFdvUsd": 50000000
+  },
+  "channels": {
+    "fastLaunch": {
+      "enabled": true,
+      "platforms": [
+        "flap",
+        "four",
+        "openfour"
+      ],
+      "checkDelaysSec": [
+        180,
+        600,
+        1800
+      ],
+      "minVol1hUsd": 80000,
+      "minMcapUsd": 25000
+    },
+    "secondWave": {
+      "enabled": true,
+      "intervalSec": 600,
+      "minAgeHours": 1,
+      "maxAgeHours": 168,
+      "minMcapUsd": 50000,
+      "maxMcapUsd": 1500000,
+      "minVol1hUsd": 35000,
+      "minVol24hUsd": 100000
+    },
+    "smartMoney": {
+      "enabled": true,
+      "checkRecentTradesLimit": 60
+    }
+  },
+  "supportedQuotes": [
+    "WBNB",
+    "BNB",
+    "USDT",
+    "USD1",
+    "USDC",
+    "POPMARTB",
+    "SPCXB",
+    "FXION",
+    "FXIon",
+    "BNCB",
+    "NVDAB",
+    "ANTB",
+    "QQQB",
+    "TSLAB",
+    "AAPLB",
+    "COINB"
+  ],
+  "chinaPoliticsVetoRegex": "(习近平|习大大|李强|王沪宁|蔡奇|丁薛祥|李希|赵乐际|中共|共产党|中南海|天安门|六四|8964|法轮功|台独|疆独|藏独|港独|反共|维尼熊)",
+  "allowAnyStockQuote": true,
+  "requireXVerification": true,
+  "autoBuy": {
+    "score70to84Bnb": 0.01,
+    "score85PlusBnb": 0.02,
+    "minGasReserveBnb": 0.01,
+    "maxDailyBuys": 4,
+    "slippageBps": 1500,
+    "requireXVerification": true,
+    "requireReviewPass": true
+  },
+  "gmgn": {
+    "enabled": true,
+    "minPrelimScore": 55,
+    "trendingDiscovery": true,
+    "trendingIntervals": [
+      "5m",
+      "1h"
+    ],
+    "trendingIntervalSec": 180,
+    "trendingRecheckMin": 30,
+    "hardFilterEnabled": true,
+    "maxTax": 0.1,
+    "maxTop10HolderRate": 0.85,
+    "maxRatRate": 0.3,
+    "note": "GMGN read-only data via gmgn-cli (your own GMGN API key). Budgets below suit a paid plan; lower maxCallsPerHour on the free plan.",
+    "trendingMaxAgeHoursForBuy": 24,
+    "maxCallsPerHour": 600,
+    "minGapMs": 1000
+  },
+  "resonance": {
+    "enabled": true,
+    "chain": "bsc",
+    "windowMinutes": 15,
+    "minDistinctWallets": 15,
+    "bonusPoints": 3,
+    "cannotLiftToBuyLine": true,
+    "cannotLiftTo85": true,
+    "validMinutesAfterHit": 60,
+    "pollIntervalSec": 300,
+    "feedLimit": 200,
+    "maxStateAgeMinutes": 20,
+    "excludeWashTraders": false,
+    "mergeWalletClusters": false,
+    "universeFile": "resonance_universe_bsc.json",
+    "note": "Resonance is a scoring bonus only: BSC smart-money + KOL wallets, >=15 distinct wallets buying the same token within 15 minutes. Never triggers a buy alone; a token below 70 cannot be lifted to 70, below 85 cannot be lifted to 85. Does not bypass hard filters, the 24h age limit or the X review. Valid for 60 minutes after the token last reached the threshold."
+  },
+  "exit": {
+    "takeProfitMult": 2.0,
+    "takeProfitPrincipalSellRatio": 0.5,
+    "takeProfitMaxSellFrac": 0.35,
+    "stopLossMult": 0.3,
+    "note": "2 consecutive checks required. Take-profit sells part of the position to recover half the principal; stop-loss sells all when value <= 0.3x cost."
+  }
+}

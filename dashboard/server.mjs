@@ -54,11 +54,14 @@ const PROCS = {
   gangfair:   { label: 'GANG 打新',     gang: 'gangFair',    args: () => ['src/gang_fair.mjs', ...gangDry()], env: () => gangEnv() },
   gangnew:    { label: 'GANG 持续打新', gang: 'gangNewmode', args: () => ['src/gang_newmode.mjs', ...gangDry()], env: () => gangEnv() },
   gangnewpad: { label: 'GANG 新模式提醒', gang: 'gangNewpad', args: () => ['src/gang_newpad.mjs'], env: () => ({ WALLET_FORCE_PAPER: '1' }) },
+  // 先手 V2 (read-only scoring monitor + take-profit/stop-loss watcher). Buys happen only via v2_review.mjs -> v2_autobuy.mjs.
+  v2monitor: { label: '先手 V2 监控', v2: true, args: () => ['src/meme/v2_monitor.mjs'] },
+  v2tp:      { label: '先手 V2 止盈止损', v2: true, args: () => ['src/meme/v2_tp_watch.mjs'] },
 };
 const gangSimRun = () => isPaperRun() || !settings().gang?.autoTrade;
 const gangDry = () => (gangSimRun() ? ['--dry'] : []);
 const gangEnv = () => (gangSimRun() ? { WALLET_FORCE_PAPER: '1', PAPER_BALANCE_BNB: '1' } : {});
-const wantProc = (n) => !PROCS[n].gang || !!settings().strategies?.[PROCS[n].gang];
+const wantProc = (n) => (!PROCS[n].gang || !!settings().strategies?.[PROCS[n].gang]) && (!PROCS[n].v2 || settings().strategies?.xianshouV2 !== false);
 const isPaperRun = () => { const s = settings(); if (s.mode !== 'real') return true; if (s.wallet?.type === 'local') return !hasLocalWallet() || !walletPassword; if (s.wallet?.type === 'binance') return !s.wallet?.address; return true; };
 let walletPassword = process.env.WALLET_PASSWORD || null;
 const kids = {};
@@ -78,8 +81,8 @@ let shuttingDown = false;
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { shuttingDown = true; for (const n of Object.keys(kids)) stopProc(n); setTimeout(() => process.exit(0), 800); });
 function startAll() { if (NO_SUPERVISE) return; if (!settings().setupDone) return; for (const n of Object.keys(PROCS)) if (wantProc(n)) startProc(n); }
 // keep GANG watchers in line with the switches / simulation state (checked every 5 s)
-setInterval(() => { if (NO_SUPERVISE || shuttingDown || !settings().setupDone) return; for (const n of Object.keys(PROCS)) { if (!PROCS[n].gang) continue; const k = kids[n]; const want = wantProc(n); if (k?.manual) continue;
-  if (want && !k?.child && !(k && k.wanted && k.lastExit)) startProc(n); else if (!want && k?.child) stopProc(n); else if (want && k?.child && k.paper !== gangSimRun()) restartProc(n); } }, 5000);
+setInterval(() => { if (NO_SUPERVISE || shuttingDown || !settings().setupDone) return; for (const n of Object.keys(PROCS)) { if (!PROCS[n].gang && !PROCS[n].v2) continue; const k = kids[n]; const want = wantProc(n); if (k?.manual) continue;
+  if (want && !k?.child && !(k && k.wanted && k.lastExit)) startProc(n); else if (!want && k?.child) stopProc(n); else if (want && k?.child && PROCS[n].gang && k.paper !== gangSimRun()) restartProc(n); } }, 5000);
 
 // ---------------- helpers ----------------
 const json = (res, code, obj, headers = {}) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers }); res.end(JSON.stringify(obj)); };

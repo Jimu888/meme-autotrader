@@ -13,6 +13,7 @@ export const DEFAULTS = Object.freeze({
   x: { provider: 'twittrapi', pollSec: 3 },        // twittrapi (pull API, no public URL needed) | none
   ai: { provider: 'openai', model: 'gpt-5.5', effort: 'low', vision: true, ruleOnlyOrganicBuy: false },
   strategies: {
+    xianshouV2: true,            // 先手 V2：三路雷达 + 五维打分 + GMGN 健康度 + 共振加分 + X 复评 + 止盈止损（默认模拟盘）
     xianshou: true,              // 消息先手：X posts -> matching new tokens -> score -> buy
     fastgrad: true,              // 热门币捕捉：fast-graduating tokens reviewed by AI (+ organic-leader path)
     organicLeader: true,         // 自然龙头通道 (program-verified: >=150 real buyers, top buyer <=10%, same-name leader, mcap >= $200K)

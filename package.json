@@ -1,6 +1,6 @@
 {
   "name": "meme-autotrader",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "BNB Chain meme automation: new-token scanner (Flap / four.meme / GANG / PancakeSwap), X-post sniping, AI hot-token review, smart-money bonus, auto take-profit. Paper mode by default.",
   "type": "module",
   "private": true,

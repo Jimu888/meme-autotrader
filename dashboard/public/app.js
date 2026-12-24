@@ -126,7 +126,7 @@ const RISK_FIELDS = [
   ['tier85_bnb', '分数 ≥85 每笔买入', 'BNB'], ['tier70_bnb', '分数 ≥70 每笔买入', 'BNB'], ['tier55_bnb', '分数 ≥55 每笔买入', 'BNB'], ['tier50_bnb', '分数 ≥50 每笔买入', 'BNB'],
   ['base_cap_bnb', '每天最多花（普通档）', 'BNB'], ['hard_cap_bnb', '每天绝对上限（仅 85+ 分）', 'BNB'], ['add_fast_grad_bnb', '快速毕业加仓', 'BNB'], ['slip', '滑点', '%'], ['reserve', '钱包至少留作 gas', 'BNB'], ['stop_hours', '没毕业时最多拿几小时', '小时'],
 ];
-const STRATS = [['xianshou', '消息先手', '大佬在 X 一发帖，几秒内找到对应新币并买入'], ['fastgrad', '热门币捕捉', '新币冲满内盘时，由 AI 判断是不是真龙头'], ['organicLeader', '自然龙头通道', '没有大佬发帖，但真实买家多、筹码分散、是同名龙头，也允许买'], ['kolBonus', '聪明钱参考', '你自己的 KOL/聪明钱钱包清单买入时加分（清单要自己填）'], ['ewxAdd', '自动加仓', '买入后表现好时小额加仓']];
+const STRATS = [['xianshouV2', '先手 V2', '三路雷达找新币和慢热币，五维打分：60 分以上提醒，X 复评通过且最终 ≥70 分才买（默认模拟盘）'], ['xianshou', '消息先手', '大佬在 X 一发帖，几秒内找到对应新币并买入'], ['fastgrad', '热门币捕捉', '新币冲满内盘时，由 AI 判断是不是真龙头'], ['organicLeader', '自然龙头通道', '没有大佬发帖，但真实买家多、筹码分散、是同名龙头，也允许买'], ['kolBonus', '聪明钱参考', '你自己的 KOL/聪明钱钱包清单买入时加分（清单要自己填）'], ['ewxAdd', '自动加仓', '买入后表现好时小额加仓']];
 const GANG_STRATS = [['gangWatch', 'GANG 内盘进度', 'GANG / four.meme / Flap 内盘进度到 50%、80% 时各小额买一次，毕业后分档止盈、到时止损'], ['gangFair', 'GANG 打新', 'GANG 公平发射：开盘前按人数和进度打新，开盘后跌深反弹小额买；亏损到上限自动停'], ['gangNewmode', 'GANG 持续打新', 'fly 发射台新币创建时提醒（默认只提醒，配置里 autoBuy 打开才会打新）'], ['gangNewpad', 'GANG 新模式提醒', 'gang.fun 出现新的发射模式或新合约时提醒（只提醒，不买）']];
 const GANG_FIELDS = [['max_usdt_per_buy', 'GANG 单笔上限', 'U'], ['max_bnb_per_buy', '持续打新单笔上限', 'BNB'], ['max_loss_usd', 'GANG 打新亏损熔断', 'U']];
 function strategyForm(c, s) {

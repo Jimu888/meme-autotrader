@@ -20,6 +20,7 @@ BNB Chain meme-coin automation: new-token scanner (Flap / four.meme / GANG / Pan
 | fastgrad | `src/meme/fastgrad_ai_review.mjs --live` | AI review → `data/meme/fastgrad_decisions.jsonl` |
 | xpoll | `src/x/x_poll.mjs` | TwittrAPI pull API → `ingest_pushed_post.mjs` → `data/meme/posts_live.json` |
 | kol | `src/meme/kol_watch.mjs` | smart-money early-buy detection |
+| v2monitor / v2tp | `src/meme/v2_monitor.mjs`, `src/meme/v2_tp_watch.mjs` | 先手 V2: three-channel radar + hard filter + five-dimension score (+GMGN health, +resonance bonus) → alerts ≥60 into `data/meme/v2_review_queue.jsonl`; TP/SL watcher (2.0x → recover half principal, 0.3x → stop-loss). Never buys by itself. |
 | gangwatch / gangfair / gangnew / gangnewpad | `src/watch_gang.mjs`, `src/gang_fair.mjs`, `src/gang_newmode.mjs`, `src/gang_newpad.mjs` | optional GANG watchers; only run when switched on (`settings.strategies.gang*`); started with `--dry` + `WALLET_FORCE_PAPER=1` (cannot sign) unless mode=real **and** `settings.gang.autoTrade=true`. Rules in `data/gang/*.json`, logs `data/logs/gang*.log`, events `data/gang/*.jsonl` |
 
 ## Onboarding checklist (do these in order)
@@ -55,3 +56,13 @@ BNB Chain meme-coin automation: new-token scanner (Flap / four.meme / GANG / Pan
 
 ## Changing code
 Run `npm test` after changes. Keep paper mode the default, keep secrets out of logs, keep all writes under `DATA_DIR`. Buy sizes/caps must come from `data/settings.json` (`src/core/settings.mjs`), never hard-coded.
+
+
+## 先手 V2 workflow (current main strategy)
+1. `node src/meme/v2_review.mjs list` shows candidates scoring ≥ 60 that nobody reviewed yet.
+2. For each candidate, review its X / social discussion (real community vs bots or vote farming) and check whether it is the same-name leader. Never buy on score alone.
+3. Record the result: `node src/meme/v2_review.mjs pass <CA> <finalScore> "<reason>"` or `node src/meme/v2_review.mjs fail <CA> "<reason>"`.
+4. `node src/meme/v2_review.mjs buy <CA>` buys only if the review passed and the final score is ≥ 70. In paper mode (default) this records a simulated buy only. Tokens from the GMGN trending list older than 24 h (or with unknown age) are alert-only.
+5. Daily review: `node src/meme/v2_daily_review.mjs --days 1` (or `--days 7`). P&L is measured against each position's own buy cost; paper and real are separate.
+6. Real V2 buys additionally need real mode in the dashboard, an unlocked wallet, and `"V2_AUTO_BUY": true` in `data/meme/v2_config.json`. Do not change these for the user.
+7. GMGN is optional: `npm i -g gmgn-cli`, then the user configures their own GMGN API key with gmgn-cli. Never ask for or print that key.

@@ -45,4 +45,47 @@ await t('GANG 监控：默认只模拟、金额被上限压住、模拟时钱包
   process.env.WALLET_FORCE_PAPER = '1'; assert(W.walletType() === 'paper', '强制模拟钱包'); delete process.env.WALLET_FORCE_PAPER;
 });
 await t('交易路由模块可以加载（ft / route_guard）', async () => { await import('../src/route_guard.mjs'); let out = ''; try { execFileSync(process.execPath, [path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'ft.mjs')], { env: process.env, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { out = String(e.stderr || '') + String(e.stdout || ''); } assert(out.includes('用法'), 'ft 没有正常加载'); });
+
+// ---- 先手 V2 ----
+await t('先手 V2：默认模拟盘、V2_AUTO_BUY 关闭、分数线 60/70/80、默认金额很小', async () => {
+  const E = await import('../src/meme/v2_engine.mjs'); const c = E.loadV2Config();
+  assert(c.mode === 'paper' && c.V2_AUTO_BUY === false, 'V2 应默认模拟');
+  assert(c.thresholds.alertScore === 60 && c.thresholds.paperBuyScore === 70 && c.thresholds.strongBuyScore === 80);
+  assert(c.autoBuy.score70to84Bnb <= 0.01 && c.autoBuy.score85PlusBnb <= 0.02, '默认金额应很小');
+  assert(c.autoBuy.requireReviewPass === true, '必须先通过 X 复评');
+  assert(c.gmgn.trendingMaxAgeHoursForBuy === 24, '热门榜只买 24 小时内');
+});
+await t('先手 V2：共振只加分，不能把 <70 抬到 70，过期/未激活不加分', async () => {
+  const E = await import('../src/meme/v2_engine.mjs'); const c = E.loadV2Config();
+  const base = { address: '0x' + '1'.repeat(40), symbol: 'TESTDOG', name: 'Test Dog', platform: 'flap', quote: 'WBNB', mcapUsd: 120000, liqUsd: 30000, vol1h: 60000, vol6h: 150000, vol24h: 300000, buys24: 800, sells24: 500, priceUsd: 0.0001 };
+  const lo = { ...base, vol1h: 12000, vol6h: 30000, vol24h: 60000, buys24: 160 };
+  const a = E.scoreTokenV2(lo, c); const b = E.scoreTokenV2({ ...lo, resonance: { active: true, stale: false, wallets: 16 } }, c);
+  assert(b.score === a.score + 3, `低分应 +3：${a.score} -> ${b.score}`);
+  const hi = { ...base, vol1h: 240000, vol6h: 600000, vol24h: 1200000, buys24: 3200 };
+  const c0 = E.scoreTokenV2(hi, c); const c1 = E.scoreTokenV2({ ...hi, resonance: { active: true, stale: false, wallets: 20 } }, c);
+  assert(c0.score < 70 && c0.score + 3 >= 70, `测试样本应为 67-69：${c0.score}`);
+  assert(c1.score === 69, `不能抬过 70：${c1.score}`);
+  const st = E.scoreTokenV2({ ...lo, resonance: { active: true, stale: true, wallets: 16 } }, c); assert(st.score === a.score, '过期共振不加分');
+  // 85 boundary
+  const rc = c.resonance; assert(rc.cannotLiftTo85 !== false && rc.windowMinutes === 15 && rc.minDistinctWallets === 15 && rc.validMinutesAfterHit === 60);
+});
+await t('先手 V2：没通过 X 复评不能买；复评记录可写入和读取', async () => {
+  const R = await import('../src/meme/v2_review.mjs');
+  const tok = '0x' + '2'.repeat(40);
+  assert(R.latestReview(tok) === null);
+  let out = execFileSync(process.execPath, [new URL('../src/meme/v2_autobuy.mjs', import.meta.url).pathname, '--token', tok, '--score', '75', '--symbol', 'T'], { env: process.env }).toString();
+  assert(out.includes('x_review_missing'), '未复评应跳过：' + out.slice(0, 200));
+  R.recordReview(tok, 'fail', null, 'selftest');
+  out = execFileSync(process.execPath, [new URL('../src/meme/v2_autobuy.mjs', import.meta.url).pathname, '--token', tok, '--score', '75', '--symbol', 'T'], { env: process.env }).toString();
+  assert(out.includes('x_review_fail'), '复评不过应跳过：' + out.slice(0, 200));
+  R.recordReview(tok, 'pass', 75, 'selftest');
+  assert(R.latestReview(tok).verdict === 'pass');
+});
+await t('先手 V2：模拟盘钱包不签名、不发送', async () => {
+  const W = await import('../src/meme/v2_wallet.mjs');
+  assert(W.isPaperV2() === true, '默认应为模拟盘');
+  assert(W.v2Wallet().kind === 'paper');
+  let threw = false; try { await W.v2Send({ to: W.v2Wallet().address, data: '0x', value: 0n }); } catch { threw = true; }
+  assert(threw, '模拟盘发送应被拒绝');
+});
 console.log(fail ? `\n${fail} 项失败` : '\n全部通过'); process.exitCode = fail ? 1 : 0;
