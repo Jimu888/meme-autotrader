@@ -122,5 +122,25 @@
     "takeProfitMaxSellFrac": 0.35,
     "stopLossMult": 0.3,
     "note": "2 consecutive checks required. Take-profit sells part of the position to recover half the principal; stop-loss sells all when value <= 0.3x cost."
+  },
+  "earlyResonance": {
+    "enabled": true,
+    "chain": "bsc",
+    "alertOnly": true,
+    "windowMinutes": 15,
+    "minDistinctWallets": 4,
+    "minMcapUsd": 10000,
+    "maxMcapUsd": 100000,
+    "minLiquidityUsd": 5000,
+    "allowUnknownLiquidity": true,
+    "maxAgeHours": 24,
+    "maxTax": 0.1,
+    "maxImageDup": 5,
+    "checkSameNameLeader": true,
+    "sameSymbolCooldownHours": 6,
+    "baselineRecentMinutes": 30,
+    "maxSecurityCallsPerHour": 20,
+    "alertsFile": "v2_early_resonance_alerts.jsonl",
+    "note": "Early small-scale resonance alerts for new tokens under $100K: BSC, >=4 distinct smart-money/KOL wallets buying within 15 minutes, market cap $10K-$100K, token age <=24h. Alert only, never auto-buys; fully independent from the 15-wallet resonance scoring bonus. Reuses resonance_events_bsc.json and adds no GMGN feed calls. Each contract is alerted once; same-name different contracts only alert the first one within 6 hours."
   }
 }

@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import { loadV2Config, loadV2Wallets, scoreTokenV2, isSupportedQuote } from './v2_engine.mjs';
 import { enrichToken, getTrending, getGmgnStats } from './gmgn_enrich.mjs';
 import { pollResonance, getResonance, getResonanceStats } from './resonance.mjs';
+import { runEarlyResonance, getEarlyResonanceStats } from './early_resonance.mjs';
 
 import { MEME_DIR } from '../core/paths.mjs';
 import { findJsonlLine } from './v2_wallet.mjs';
@@ -601,6 +602,7 @@ function writeStatus() {
   stats.lastHeartbeatBj = bjTime();
   stats.gmgn = getGmgnStats();
   try { stats.resonance = getResonanceStats(); } catch {}
+  try { stats.earlyResonance = getEarlyResonanceStats(); } catch {}
   fs.writeFileSync(F.status, JSON.stringify(stats, null, 2));
 }
 
@@ -616,6 +618,8 @@ async function loop() {
       pollNewTokens();
       await processPendingFastChecks();
       try { await pollResonance(cfg); } catch (e) { stats.resonanceError = String(e?.message || e).slice(0, 160); }
+      // 2026-12-26 early small-scale resonance alerts (<=100K new tokens). Alert only, never buys.
+      try { await runEarlyResonance(cfg); } catch (e) { stats.earlyResonanceError = String(e?.message || e).slice(0, 160); }
       const gmgnIntervalMs = ((cfg.gmgn || {}).trendingIntervalSec ?? 180) * 1000;
       if (Date.now() - lastGmgnTrending >= gmgnIntervalMs) {
         lastGmgnTrending = Date.now();

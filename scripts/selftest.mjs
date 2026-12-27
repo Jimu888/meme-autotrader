@@ -88,4 +88,13 @@ await t('先手 V2：模拟盘钱包不签名、不发送', async () => {
   let threw = false; try { await W.v2Send({ to: W.v2Wallet().address, data: '0x', value: 0n }); } catch { threw = true; }
   assert(threw, '模拟盘发送应被拒绝');
 });
+await t('先手 V2：早期共振提醒默认开启、只提醒、4 个钱包 / 1万-10万美元 / 24 小时', async () => {
+  const E = await import('../src/meme/v2_engine.mjs'); const c = E.loadV2Config();
+  const er = c.earlyResonance; assert(er && er.enabled === true && er.alertOnly === true, '早期共振应默认开启且只提醒');
+  assert(er.minDistinctWallets === 4 && er.windowMinutes === 15 && er.minMcapUsd === 10000 && er.maxMcapUsd === 100000 && er.maxAgeHours === 24);
+  const M = await import('../src/meme/early_resonance.mjs');
+  assert(typeof M.runEarlyResonance === 'function' && M.DEFAULTS.alertOnly === true);
+  const ER = M.createEarlyResonance({ sources: { readEvents: () => [] } });
+  const r = await ER.run(c); assert(r === null || Array.isArray(r.emitted), '空事件不应报错');
+});
 console.log(fail ? `\n${fail} 项失败` : '\n全部通过'); process.exitCode = fail ? 1 : 0;
